@@ -1,0 +1,153 @@
+Product Requirements Document (PRD) – MVP Scope
+Project Name: AI Ad Creative Generator (MVP)
+ Prepared By: Pranjul Rathour (CTO & Founder)
+ Date: October 2025
+
+1. Objective
+To build a barebones functional MVP that can:
+Take a model image (male/female)
+
+
+Take a product image
+
+
+Take a simple text prompt
+
+
+Generate 1–3 ad creatives using Gemini API (Nano Banana)
+
+
+Display/download results
+
+
+No signups, no payments, no complex UI → Just fast testing of core functionality.
+
+2. Core MVP Features
+Upload System
+
+
+Upload 2 images (model + product).
+
+
+Accept PNG/JPEG (max 5MB).
+
+
+Prompt Input
+
+
+Simple text field (creative direction).
+
+
+Creative Generation (Gemini API – Nano Banana)
+
+
+Combine model + product + prompt.
+
+
+Output 1–3 ad creatives per request.
+
+
+Preview & Download
+
+
+Show results in browser.
+
+
+Download as PNG/JPEG.
+
+
+
+3. User Flow (MVP)
+Open app (web page).
+
+
+Upload model image.
+
+
+Upload product image.
+
+
+Enter a prompt.
+
+
+Click Generate.
+
+
+Backend sends request → Gemini API → returns creatives.
+
+
+User sees creatives → clicks Download.
+
+
+
+4. Tech Stack (MVP)
+Frontend:
+
+
+Simple React (Next.js optional but not required).
+
+
+UI = basic form (file upload + text field + button).
+
+
+Backend:
+
+
+Node.js + Express (minimal API route).
+
+
+Handles file upload, calls Gemini API, returns creatives.
+
+
+Storage:
+
+
+No DB for MVP.
+
+
+Just in-memory / temporary file storage (or Cloudinary if needed).
+
+
+AI API:
+
+
+Gemini API (Nano Banana).
+
+
+
+5. Constraints for MVP
+No authentication.
+
+
+No payments.
+
+
+Limited to 1–3 outputs per request.
+
+
+Creatives resolution = 1080x1080 px (Instagram standard).
+
+
+
+6. Success Criteria (MVP)
+Working pipeline: Input → Gemini API → Output.
+
+
+Generate creatives in <30 seconds.
+
+
+Creatives look visually usable (basic ad quality).
+
+
+
+7. Future Expansion (Post-MVP)
+Multiple formats (Story, Banner, etc.)
+
+
+Brand colors & logos.
+
+
+Auth + Payment integration.
+
+
+Bulk creative generation.
