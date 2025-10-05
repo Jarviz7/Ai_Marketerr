@@ -40,38 +40,65 @@ export default function Home() {
 
     setLoading(true);
     
-    // TODO: Replace with actual API call to Gemini
-    // Simulate API call for demo
-    setTimeout(() => {
-      const mockCreatives: Creative[] = [
-        { id: '1', imageUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1080&h=1080&fit=crop' },
-        { id: '2', imageUrl: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1080&h=1080&fit=crop' },
-        { id: '3', imageUrl: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1080&h=1080&fit=crop' },
-      ];
-      setCreatives(mockCreatives);
-      setLoading(false);
+    try {
+      const formData = new FormData();
+      formData.append("modelImage", modelImage);
+      formData.append("productImage", productImage);
+      formData.append("prompt", prompt);
+      formData.append("count", "3");
+
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to generate creatives");
+      }
+
+      const data = await response.json();
+      setCreatives(data.creatives);
+      
       toast({
         title: "Success!",
-        description: `Generated ${mockCreatives.length} ad creatives`,
+        description: `Generated ${data.creatives.length} ad creatives`,
       });
-    }, 2000);
+    } catch (error) {
+      console.error("Generation error:", error);
+      toast({
+        title: "Generation Failed",
+        description: error instanceof Error ? error.message : "Could not generate creatives",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDownload = async (creative: Creative) => {
-    // TODO: Implement actual download functionality
-    console.log('Downloading creative:', creative.id);
-    
     try {
-      const response = await fetch(creative.imageUrl);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ad-creative-${creative.id}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      // If it's a data URL (base64), convert it directly
+      if (creative.imageUrl.startsWith('data:')) {
+        const a = document.createElement('a');
+        a.href = creative.imageUrl;
+        a.download = `ad-creative-${creative.id}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } else {
+        // For regular URLs, fetch and download
+        const response = await fetch(creative.imageUrl);
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ad-creative-${creative.id}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      }
       
       toast({
         title: "Downloaded",
