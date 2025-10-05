@@ -12,6 +12,8 @@ export interface GeneratedCreative {
 export async function generateAdCreatives(
   modelImagePath: string,
   productImagePath: string,
+  modelMimeType: string,
+  productMimeType: string,
   prompt: string,
   count: number = 3
 ): Promise<GeneratedCreative[]> {
@@ -44,13 +46,13 @@ Please generate ${count} professional ad creative variations that combine these 
             {
               inlineData: {
                 data: modelImageBytes.toString("base64"),
-                mimeType: "image/jpeg",
+                mimeType: modelMimeType,
               },
             },
             {
               inlineData: {
                 data: productImageBytes.toString("base64"),
-                mimeType: "image/jpeg",
+                mimeType: productMimeType,
               },
             },
             { text: `${systemPrompt}\n\n${userPrompt}` },

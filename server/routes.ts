@@ -4,6 +4,7 @@ import multer from "multer";
 import { generateAdCreatives } from "./gemini";
 import { generateCreativeSchema } from "@shared/schema";
 import { randomUUID } from "crypto";
+import * as fs from "fs";
 
 const upload = multer({
   dest: "uploads/",
@@ -27,33 +28,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       { name: "productImage", maxCount: 1 },
     ]),
     async (req, res) => {
-      try {
-        const files = req.files as {
-          [fieldname: string]: Express.Multer.File[];
-        };
+      const files = req.files as {
+        [fieldname: string]: Express.Multer.File[];
+      };
 
+      let modelImage: Express.Multer.File | undefined;
+      let productImage: Express.Multer.File | undefined;
+
+      try {
         if (!files || !files.modelImage || !files.productImage) {
           return res.status(400).json({
             error: "Both model and product images are required",
           });
         }
 
-        const modelImage = files.modelImage[0];
-        const productImage = files.productImage[0];
+        modelImage = files.modelImage[0];
+        productImage = files.productImage[0];
 
-        const { prompt, count } = generateCreativeSchema.parse({
+        const validationResult = generateCreativeSchema.safeParse({
           prompt: req.body.prompt,
-          count: req.body.count ? parseInt(req.body.count) : 3,
+          count: req.body.count,
         });
 
+        if (!validationResult.success) {
+          return res.status(400).json({
+            error: "Invalid request data",
+            details: validationResult.error.issues,
+          });
+        }
+
+        const { prompt, count } = validationResult.data;
+
         console.log("Generating ad creatives with Gemini...");
-        console.log("Model image:", modelImage.path);
-        console.log("Product image:", productImage.path);
+        console.log("Model image:", modelImage.path, "MIME:", modelImage.mimetype);
+        console.log("Product image:", productImage.path, "MIME:", productImage.mimetype);
         console.log("Prompt:", prompt);
 
         const creatives = await generateAdCreatives(
           modelImage.path,
           productImage.path,
+          modelImage.mimetype,
+          productImage.mimetype,
           prompt,
           count
         );
@@ -69,6 +84,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(500).json({
           error: error instanceof Error ? error.message : "Failed to generate creatives",
         });
+      } finally {
+        // Clean up uploaded files
+        if (modelImage) {
+          try {
+            fs.unlinkSync(modelImage.path);
+          } catch (err) {
+            console.error("Error deleting model image:", err);
+          }
+        }
+        if (productImage) {
+          try {
+            fs.unlinkSync(productImage.path);
+          } catch (err) {
+            console.error("Error deleting product image:", err);
+          }
+        }
       }
     }
   );
